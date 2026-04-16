@@ -30,12 +30,15 @@ async function run() {
 
         const smart_db = client.db('smart0_DB');
         const productsCollection = smart_db.collection("products");
-
+        const bidsCollection = smart_db.collection("bids");
 
         app.get("/products", async (req, res) => {
-            const cursor = productsCollection.find();
+            const email = req.query.email;
+            const query = {};
+            if (email) query.email = email;
+            const cursor = productsCollection.find(query);
             const result = await cursor.toArray();
-            res.send(result)
+            res.send(query)
         });
         app.get("/products/:id", async (req, res) => {
             const id = req.params.id;
@@ -85,6 +88,56 @@ async function run() {
         });
 
 
+        // ---------- bids related API ------------
+
+        app.get("/bids", async (req, res) => {
+            const email = req.query.email;
+            const query = {};
+            if (email) query.buyer_email = email;
+            console.log(query)
+            const cursor = bidsCollection.find(query)
+            const result = await cursor.toArray();
+            res.send(result)
+        })
+        app.get("/bids/:id", async (req, res) => {
+            const id = req.params.id;
+            const query = { _id: new ObjectId(id) };
+            const result = await bidsCollection.findOne(query)
+            res.send(result)
+        });
+
+        app.post("/bids", async (req, res) => {
+            const bid = req.body;
+            const result = await bidsCollection.insertOne(bid)
+            res.send(result);
+        });
+
+        app.patch("/bids/:id", async (req, res) => {
+            const id = req.params.id;
+            const bid = req.body;
+            const query = { _id: new ObjectId(id) };
+            const updated = {
+                $set: {
+                    product_id: bid.product_id,
+                    buyer_image: bid.buyer_image,
+                    buyer_name: bid.buyer_name,
+                    buyer_contact: bid.buyer_contact,
+                    buyer_email: bid.buyer_email,
+                    bid_price: bid.bid_price,
+                    status: bid.status,
+                }
+            }
+            const options = {}
+            const result = await bidsCollection.updateOne(query, updated, options)
+            res.send(result)
+        });
+
+        app.delete("/bids/:id", async (req, res) => {
+            const id = req.params.id;
+            const query = { _id: new ObjectId(id) };
+            const result = await bidsCollection.deleteOne(query)
+            res.send(result)
+        });
 
         await client.db("admin").command({ ping: 1 });
         console.log("Pinged your deployment. You successfully connected to MongoDB!");
