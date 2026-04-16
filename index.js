@@ -1,9 +1,13 @@
 const express = require('express');
 const cors = require('cors');
+const dotenv = require('dotenv');
 const port = process.env.PORT || 3000;
+dotenv.config();
 const app = express();
+
+
 const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
-const uri = "mongodb+srv://smart_DB:HASbdRydcxyxfWdg@cluster0.de7ur8z.mongodb.net/?appName=Cluster0";
+const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@cluster0.de7ur8z.mongodb.net/?appName=Cluster0`;
 
 
 // middleware
